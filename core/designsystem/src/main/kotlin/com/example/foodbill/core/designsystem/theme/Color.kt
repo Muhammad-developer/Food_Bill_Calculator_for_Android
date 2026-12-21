@@ -1,0 +1,38 @@
+package com.example.foodbill.core.designsystem.theme
+
+import androidx.compose.ui.graphics.Color
+
+internal object Palette {
+    val Background = Color(0xFF07090D)
+    val SurfaceLowest = Color(0xFF050608)
+    val SurfaceLow = Color(0xFF0B0E13)
+    val Surface = Color(0xFF0E1218)
+    val SurfaceMid = Color(0xFF121720)
+    val SurfaceHigh = Color(0xFF171D27)
+    val SurfaceHighest = Color(0xFF1D2430)
+    val Text = Color(0xFFF4F7FB)
+    val TextMuted = Color(0xFF8A94A6)
+    val Accent = Color(0xFF3DF5C8)
+    val AccentContainer = Color(0xFF0F3A31)
+    val Violet = Color(0xFF7C5CFF)
+    val VioletContainer = Color(0xFF2A2156)
+    val VioletLight = Color(0xFFB7A6FF)
+    val Money = Color(0xFFFFD166)
+    val MoneyLight = Color(0xFFFFE9A8)
+    val MoneyDeep = Color(0xFFFF9F43)
+    val OnAccent = Color(0xFF04130F)
+    val Glass = Color(0x0FFFFFFF)
+    val GlassStrong = Color(0x14FFFFFF)
+    val Stroke = Color(0x14FFFFFF)
+    val StrokeStrong = Color(0x1AFFFFFF)
+    val HeroSurface = Color(0xB8141A22)
+    val Danger = Color(0xFFFF6B81)
+    val DangerContainer = Color(0xFF4A1620)
+    val OnDangerContainer = Color(0xFFFFD9DE)
+    val Outline = Color(0xFF3A4352)
+    val OutlineVariant = Color(0xFF232A35)
+    val Coral = Color(0xFFFF8A65)
+    val Sky = Color(0xFF4FC3F7)
+    val Rose = Color(0xFFFF7EB6)
+    val Slate = Color(0xFF9AA3B2)
+}

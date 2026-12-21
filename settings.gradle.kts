@@ -1,4 +1,5 @@
 pluginManagement {
+    includeBuild("build-logic")
     repositories {
         google {
             content {
@@ -11,14 +12,28 @@ pluginManagement {
         gradlePluginPortal()
     }
 }
+
 dependencyResolutionManagement {
     repositoriesMode.set(RepositoriesMode.FAIL_ON_PROJECT_REPOS)
     repositories {
         google()
         mavenCentral()
+        maven("https://jitpack.io") {
+            content {
+                includeGroup("cz.adaptech.tesseract4android")
+            }
+        }
     }
 }
 
-rootProject.name = "Foo Bill Calculator"
+enableFeaturePreview("TYPESAFE_PROJECT_ACCESSORS")
+
+rootProject.name = "FoodBillCalculator"
+
 include(":app")
- 
+include(":core:domain")
+include(":core:data")
+include(":core:ocr")
+include(":core:report")
+include(":core:designsystem")
+include(":feature:bill")

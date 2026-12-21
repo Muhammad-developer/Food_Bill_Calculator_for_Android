@@ -1,0 +1,16 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="report_title">Общий чек</string>
+    <string name="report_participant_count">Участников: %1$d</string>
+    <string name="report_dishes_total">Блюда: %1$s</string>
+    <string name="report_shared_total">Общие: %1$s</string>
+    <string name="report_participants_heading">Отчет по участникам</string>
+    <string name="report_no_participants">Нет выбранных участников</string>
+    <string name="report_position_count">Позиций: %1$d</string>
+    <string name="report_no_dishes">Без блюд</string>
+    <string name="report_shared_costs">Общие расходы</string>
+    <string name="report_total_due">Итого к оплате</string>
+    <string name="report_wallet">Перевод на кошелёк</string>
+    <string name="report_money_amount">%1$s смн.</string>
+    <string name="report_dish_line">%1$s × %2$s</string>
+</resources>

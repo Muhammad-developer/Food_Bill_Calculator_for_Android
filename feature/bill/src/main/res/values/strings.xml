@@ -1,0 +1,165 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="bill_tab_dishes">Блюда</string>
+    <string name="bill_tab_people">Участники</string>
+    <string name="bill_tab_split">Распределение</string>
+    <string name="bill_tab_summary">Итог</string>
+    <string name="bill_action_share">Поделиться итогом</string>
+    <string name="bill_action_reset">Новый счёт</string>
+
+    <string name="bill_header_date_overline">Сегодня · %1$s</string>
+    <string name="bill_header_people_overline">Выбрано %1$d из %2$d</string>
+    <string name="bill_header_split_overline">Нажмите на аватар</string>
+    <string name="bill_header_dishes">Счёт</string>
+    <string name="bill_header_dishes_new">Новый счёт</string>
+    <string name="bill_header_people">Кто за столом</string>
+    <string name="bill_header_split">Кто что ел</string>
+    <string name="bill_header_summary">Итог</string>
+
+    <string name="bill_reset_title">Начать новый счёт?</string>
+    <string name="bill_reset_message">Блюда, общие расходы и выбор участников будут очищены. Список людей и кошелёк сохранятся.</string>
+    <string name="bill_reset_confirm">Очистить</string>
+    <string name="bill_cancel">Отмена</string>
+    <string name="bill_save">Сохранить</string>
+
+    <string name="bill_hero_overline">Итого к оплате</string>
+    <string name="bill_status_unavailable">Локальная база недоступна, изменения не сохранятся</string>
+    <plurals name="bill_metric_dishes">
+        <item quantity="one">%1$d блюдо</item>
+        <item quantity="few">%1$d блюда</item>
+        <item quantity="many">%1$d блюд</item>
+        <item quantity="other">%1$d блюда</item>
+    </plurals>
+    <plurals name="bill_metric_participants">
+        <item quantity="one">%1$d человек</item>
+        <item quantity="few">%1$d человека</item>
+        <item quantity="many">%1$d человек</item>
+        <item quantity="other">%1$d человека</item>
+    </plurals>
+    <string name="bill_metric_average">≈ %1$s на каждого</string>
+
+    <string name="bill_dish_name">Название</string>
+    <string name="bill_dish_price">Цена</string>
+    <string name="bill_dish_count">×%1$s</string>
+    <string name="bill_dish_add">Добавить блюдо</string>
+    <string name="bill_dish_edit">Изменить блюдо</string>
+    <string name="bill_dish_remove">Удалить</string>
+    <string name="bill_dish_removed">«%1$s» удалено</string>
+    <string name="bill_dish_undo">Вернуть</string>
+    <string name="bill_dishes_empty">Пока пусто. Добавьте первое блюдо, итог посчитается сам</string>
+
+    <string name="bill_quick_input_label">Быстрый ввод</string>
+    <string name="bill_quick_input_placeholder">Плов 45 ×2</string>
+    <string name="bill_quick_input_hint">Название и цена через пробел, количество через ×. Несколько блюд — через точку с запятой</string>
+    <string name="bill_quick_input_total">= %1$s</string>
+    <string name="bill_quick_keypad">Цифровая клавиатура</string>
+    <string name="bill_quick_amount_placeholder">Цена × количество</string>
+    <string name="bill_quick_times">× количество</string>
+    <string name="bill_quick_backspace">Стереть</string>
+    <string-array name="bill_quick_suggestions">
+        <item>Плов</item>
+        <item>Шашлык</item>
+        <item>Чай</item>
+        <item>Самбуса</item>
+    </string-array>
+
+    <string name="bill_scanner_title">Сканируйте чек</string>
+    <string name="bill_scanner_hint">Наведите камеру на чек. Снимок будет сделан сам, блюда и цены появятся за пару секунд.</string>
+    <string name="bill_scanner_camera">Камера</string>
+    <string name="bill_scanner_gallery">Галерея</string>
+    <string name="bill_scanner_preparing">Готовлю изображение</string>
+    <string name="bill_scanner_recognizing">Распознаю чек: %1$d%%</string>
+    <string name="bill_scanner_percent">%1$d%%</string>
+    <string name="bill_scanner_cancel">Отменить</string>
+    <string name="bill_scanner_added">Добавлено блюд: %1$d</string>
+    <string name="bill_scanner_nothing_found">Блюда не найдены. Попробуйте снять чек ровнее и ближе</string>
+    <string name="bill_scanner_total_matches">Сумма сходится с чеком: %1$s</string>
+    <string name="bill_scanner_total_mismatch">Позиции дают %1$s, в чеке %2$s. Разница %3$s, проверьте блюда</string>
+    <string name="bill_scanner_failed_reason">Не удалось прочитать чек: %1$s</string>
+    <string name="bill_scanner_tips">Снимите чек ровно, целиком и при хорошем свете. Или впишите блюда вручную, это пара секунд.</string>
+    <string name="bill_scanner_error_image">не удалось открыть изображение</string>
+    <string name="bill_scanner_error_model">модель распознавания недоступна</string>
+    <string name="bill_scanner_error_empty">на фото не найден текст</string>
+    <string name="bill_scanner_error_timeout">распознавание заняло слишком много времени</string>
+    <string name="bill_scanner_error_unexpected">непредвиденная ошибка, попробуйте ещё раз</string>
+    <string name="bill_scanner_error_camera">Нет доступа к камере. Можно выбрать фото из галереи</string>
+
+    <string name="bill_camera_close">Закрыть камеру</string>
+    <string name="bill_camera_torch">Фонарик</string>
+    <string name="bill_camera_auto">Авто</string>
+    <string name="bill_camera_hint_auto">Держите ровно, сниму сам</string>
+    <string name="bill_camera_hint_manual">Наведите на чек и нажмите на кнопку</string>
+    <string name="bill_camera_hint_dark">Темновато, включите фонарик</string>
+    <string name="bill_scanner_again">Сканировать ещё</string>
+    <string name="bill_scanner_close">Скрыть</string>
+    <string name="bill_scanner_show_text">Показать распознанный текст</string>
+    <string name="bill_scanner_hide_text">Скрыть распознанный текст</string>
+
+    <string name="bill_shared_title">Общие расходы</string>
+    <string name="bill_shared_bread">Хлеб</string>
+    <string name="bill_shared_tea">Чай</string>
+    <string name="bill_shared_cola">Кола</string>
+    <string name="bill_shared_service">Сервис</string>
+    <string name="bill_shared_per_person">На человека</string>
+
+    <string name="bill_people_select_all">Выбрать всех</string>
+    <string name="bill_people_clear">Сбросить</string>
+    <string name="bill_people_new">Имя нового участника</string>
+    <string name="bill_people_add">Новый</string>
+    <string name="bill_people_nothing_found">Никого не нашли. Нажмите «+», чтобы добавить</string>
+
+    <string name="bill_split_no_people">Выберите, кто был за столом</string>
+    <string name="bill_split_no_dishes">Добавьте блюда, чтобы распределить их</string>
+    <string name="bill_split_choose_people">Выбрать участников</string>
+    <string name="bill_split_add_dishes">Добавить блюда</string>
+    <string name="bill_split_hint">Тап — ел блюдо, второй тап — половина</string>
+    <string name="bill_split_nobody">никто</string>
+    <string name="bill_split_people">%1$d чел.</string>
+    <string name="bill_split_each">по %1$s</string>
+    <string name="bill_split_by_people">Точная настройка по людям</string>
+    <string name="bill_portion_half">½</string>
+    <string name="bill_participant_summary">Блюд: %1$d · %2$s</string>
+    <string name="bill_participant_remove">Убрать участника</string>
+    <string name="bill_participant_expand">Показать блюда</string>
+    <string name="bill_participant_collapse">Скрыть блюда</string>
+    <string name="bill_participant_all_dishes">Все блюда</string>
+    <string name="bill_participant_reset">Сбросить</string>
+    <string name="bill_portion_decrease">Уменьшить порцию</string>
+    <string name="bill_portion_increase">Увеличить порцию</string>
+    <string name="bill_price_times_quantity">%1$s × %2$s</string>
+
+    <string name="bill_report_empty">Выберите участников, чтобы увидеть, кто сколько платит</string>
+    <string name="bill_report_dishes">Блюда</string>
+    <string name="bill_report_shared">Общие расходы</string>
+    <string name="bill_report_shared_short">общие %1$s</string>
+    <string name="bill_report_dish_portion">%1$s ×%2$s</string>
+    <string name="bill_report_share">Поделиться итогом</string>
+    <string name="bill_report_preparing">Готовлю картинку</string>
+    <string name="bill_share_chooser">Поделиться итогом</string>
+
+    <string name="bill_error_storage">Не удалось сохранить изменения</string>
+    <string name="bill_error_export">Не удалось создать картинку</string>
+    <string name="bill_error_dish_exists">Блюдо с таким названием уже есть</string>
+    <string name="bill_error_quick_input">Напишите название и цену, например «Плов 45»</string>
+
+    <string name="bill_wallet_title">Кошелёк</string>
+    <string name="bill_wallet_add">Добавить кошелёк для перевода</string>
+    <string name="bill_wallet_overline">Для переводов</string>
+    <string name="bill_wallet_sheet_title">Мой кошелёк</string>
+    <string name="bill_wallet_bank">Банк</string>
+    <string name="bill_wallet_other_bank">Другой банк</string>
+    <string name="bill_wallet_other_bank_name">Название банка</string>
+    <string name="bill_wallet_number">Номер</string>
+    <string name="bill_wallet_input_placeholder">92 123 45 67</string>
+    <string name="bill_wallet_number_hint">9 цифр, без +992. Банк возьму из выбора выше</string>
+    <string name="bill_wallet_invalid">Нужен номер хотя бы из 6 цифр</string>
+    <string name="bill_wallet_preview">Так увидят друзья</string>
+    <string name="bill_wallet_remove">Удалить кошелёк</string>
+    <string name="bill_wallet_copy">Скопировать номер</string>
+    <string name="bill_copied">Скопировано</string>
+    <string name="bill_copy_summary">Скопировать</string>
+
+    <string name="bill_share_header">Общий чек: %1$s</string>
+    <string name="bill_share_line">%1$s — %2$s</string>
+    <string name="bill_share_wallet">Перевод: %1$s</string>
+</resources>

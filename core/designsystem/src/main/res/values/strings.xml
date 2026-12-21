@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="designsystem_money_amount">%1$s смн.</string>
+    <string name="designsystem_currency">смн.</string>
+    <string name="designsystem_clear">Очистить</string>
+</resources>
