@@ -1,9 +1,6 @@
 package com.example.foodbill.feature.bill.tab
 
-import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.animation.core.animateFloatAsState
-import androidx.compose.animation.scaleIn
-import androidx.compose.animation.scaleOut
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
@@ -146,6 +143,7 @@ internal fun PeopleTab(
 private fun PersonCell(person: Person, selected: Boolean, onClick: () -> Unit) {
     val colors = FoodBillTheme.colors
     val scale by animateFloatAsState(if (selected) SELECTED_SCALE else 1f, Motion.avatarBump, label = "avatarScale")
+    val badgeScale by animateFloatAsState(if (selected) 1f else 0f, Motion.avatarBump, label = "badgeScale")
     Column(
         modifier = Modifier
             .width(CellWidth)
@@ -160,26 +158,25 @@ private fun PersonCell(person: Person, selected: Boolean, onClick: () -> Unit) {
             },
         ) {
             Avatar(name = person.name, size = AvatarSize.Large, highlighted = selected)
-            AnimatedVisibility(
-                visible = selected,
-                modifier = Modifier.align(Alignment.BottomEnd),
-                enter = scaleIn(Motion.avatarBump),
-                exit = scaleOut(Motion.fade),
+            Box(
+                modifier = Modifier
+                    .align(Alignment.BottomEnd)
+                    .graphicsLayer {
+                        scaleX = badgeScale
+                        scaleY = badgeScale
+                        alpha = badgeScale.coerceIn(0f, 1f)
+                    }
+                    .size(20.dp)
+                    .background(MaterialTheme.colorScheme.background, CircleShape)
+                    .border(BorderStroke(2.dp, MaterialTheme.colorScheme.background), CircleShape),
+                contentAlignment = Alignment.Center,
             ) {
-                Box(
-                    modifier = Modifier
-                        .size(20.dp)
-                        .background(MaterialTheme.colorScheme.background, CircleShape)
-                        .border(BorderStroke(2.dp, MaterialTheme.colorScheme.background), CircleShape),
-                    contentAlignment = Alignment.Center,
-                ) {
-                    Icon(
-                        Icons.Default.Check,
-                        contentDescription = null,
-                        tint = colors.accent,
-                        modifier = Modifier.size(14.dp),
-                    )
-                }
+                Icon(
+                    Icons.Default.Check,
+                    contentDescription = null,
+                    tint = colors.accent,
+                    modifier = Modifier.size(14.dp),
+                )
             }
         }
         Text(
