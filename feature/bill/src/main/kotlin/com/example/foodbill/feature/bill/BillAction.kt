@@ -15,6 +15,7 @@ sealed interface BillAction {
     data class ChangeSharedCost(val type: SharedCostType, val amount: String) : BillAction
     data class ToggleDish(val personId: Long, val dishId: Long) : BillAction
     data class AssignAllDishes(val personId: Long) : BillAction
+    data class AssignDishToRemaining(val dishId: Long) : BillAction
     data class ClearDishes(val personId: Long) : BillAction
     data class IncreasePortion(val personId: Long, val dishId: Long) : BillAction
     data class DecreasePortion(val personId: Long, val dishId: Long) : BillAction

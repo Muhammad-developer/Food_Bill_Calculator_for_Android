@@ -9,6 +9,7 @@ import android.graphics.Paint
 import android.graphics.RectF
 import androidx.core.graphics.createBitmap
 import com.example.foodbill.core.domain.format.DisplayFormat
+import com.example.foodbill.core.domain.model.AssignedDish
 import com.example.foodbill.core.domain.model.BillSummary
 import com.example.foodbill.core.domain.model.Money
 import com.example.foodbill.core.domain.model.ParticipantBill
@@ -111,10 +112,9 @@ internal class BillReportRenderer @Inject constructor(
             lineY += LINE_HEIGHT
         }
         participant.dishes.forEach { line ->
-            drawEllipsized(canvas, line.dish.name, itemStart, lineY, Paints.body(Colors.TEXT), WIDTH - 390f)
-            val price = line.dish.price.formatted()
+            drawEllipsized(canvas, describe(line), itemStart, lineY, Paints.body(Colors.TEXT), WIDTH - 390f)
             canvas.drawText(
-                resources.getString(R.string.report_dish_line, price, DisplayFormat.quantity(line.portion.value)),
+                line.total.formatted(),
                 valueEnd,
                 lineY,
                 Paints.muted(align = Paint.Align.RIGHT),
@@ -145,9 +145,24 @@ internal class BillReportRenderer @Inject constructor(
     private fun drawFooter(canvas: Canvas, summary: BillSummary, height: Int) {
         val top = height - 104f
         canvas.drawRoundRect(RectF(PADDING, top, RIGHT_EDGE, height - 42f), CORNER, CORNER, Paints.fill(Colors.SURFACE))
-        val label = resources.getString(R.string.report_total_due)
+        val label = if (summary.unassigned.isPositive) {
+            resources.getString(R.string.report_total_unassigned, summary.unassigned.formatted())
+        } else {
+            resources.getString(R.string.report_total_due)
+        }
         canvas.drawText(label, PADDING + 24f, top + 41f, Paints.body(Color.WHITE))
         canvas.drawText(summary.total.formatted(), RIGHT_EDGE - 24f, top + 43f, Paints.amountAccent)
+    }
+
+    private fun describe(line: AssignedDish): String = when {
+        line.dish.isCountable -> resources.getString(
+            R.string.report_dish_portions,
+            line.dish.name,
+            DisplayFormat.quantity(line.portion.value),
+            line.dish.quantity,
+        )
+        line.eaterCount > 1 -> resources.getString(R.string.report_dish_shared, line.dish.name, line.eaterCount)
+        else -> line.dish.name
     }
 
     private fun Money.formatted(): String = resources.getString(R.string.report_money_amount, toDecimalString())

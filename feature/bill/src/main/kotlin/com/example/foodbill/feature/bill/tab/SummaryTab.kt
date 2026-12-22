@@ -33,6 +33,7 @@ import com.example.foodbill.core.designsystem.component.ButtonIconLabel
 import com.example.foodbill.core.designsystem.component.EmptyState
 import com.example.foodbill.core.designsystem.component.SummaryRow
 import com.example.foodbill.core.designsystem.component.glass
+import com.example.foodbill.core.designsystem.format.describe
 import com.example.foodbill.core.designsystem.format.formatted
 import com.example.foodbill.core.designsystem.motion.Motion
 import com.example.foodbill.core.designsystem.motion.staggerIn
@@ -74,7 +75,7 @@ internal fun SummaryTab(
                     .staggerIn(index),
             )
         }
-        if (summary.sharedTotal.isPositive) {
+        if (summary.sharedTotal.isPositive || summary.unassigned.isPositive) {
             item(key = "totals") { Totals(summary) }
         }
         item(key = "wallet") {
@@ -122,6 +123,13 @@ private fun Totals(summary: BillSummary) {
     ) {
         SummaryRow(stringResource(R.string.bill_report_dishes), summary.dishesTotal.formatted())
         SummaryRow(stringResource(R.string.bill_report_shared), summary.sharedTotal.formatted())
+        if (summary.unassigned.isPositive) {
+            SummaryRow(
+                stringResource(R.string.bill_unassigned_label),
+                summary.unassigned.formatted(),
+                valueColor = FoodBillTheme.colors.price,
+            )
+        }
     }
 }
 
@@ -132,13 +140,7 @@ private fun ParticipantReport(
     modifier: Modifier = Modifier,
 ) {
     val colors = FoodBillTheme.colors
-    val dishes = participant.dishes.map { line ->
-        if (line.portion.value < 1.0) {
-            stringResource(R.string.bill_report_dish_portion, line.dish.name, line.portion.formatted())
-        } else {
-            line.dish.name
-        }
-    }.joinToString(", ")
+    val dishes = participant.dishes.map { it.describe() }.joinToString(", ")
     val details = buildList {
         if (dishes.isNotEmpty()) add(dishes)
         if (participant.sharedShare.isPositive) {

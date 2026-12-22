@@ -35,6 +35,8 @@ interface BillRepository {
 
     suspend fun assignAllDishes(personId: Long)
 
+    suspend fun assignDish(dishId: Long, portions: Map<Long, Portion>)
+
     suspend fun clearAssignments(personId: Long)
 
     suspend fun updatePortion(personId: Long, dishId: Long, transform: (Portion?) -> Portion)

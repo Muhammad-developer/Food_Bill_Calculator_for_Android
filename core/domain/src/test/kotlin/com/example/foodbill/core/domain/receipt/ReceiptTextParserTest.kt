@@ -126,4 +126,57 @@ class ReceiptTextParserTest {
     fun `total is absent when receipt has no total line`() {
         assertEquals(null, parser.parse("Чой 2 2 4").total)
     }
+
+    @Test
+    fun `table receipt with misread digits is reconciled with its subtotal`() {
+        val text = """
+            Чайхона Тестовая
+            Заказ:               №7
+            Наименование           Кол ЦенаСумма
+            Сомса 0,5n                      2      7       14
+            Шурбо (гов)                 1 21      21
+            Суп домашний 0,5п         1 12,5 12,5
+            Нон                           1      6        5
+            Чой сабз                       1 3        3
+            Оши палов 0,5п               3 11 33
+            Кабоб гр 150г                1 40      46
+            Пельмени "Тест"           2 15       30
+            |                     Кассир: Тест,
+            Зал/ Кабина                               159.5
+            За обслуживание                        15.95
+            Оплачено                                 175,45
+        """.trimIndent()
+
+        val receipt = parser.parse(text)
+
+        assertEquals(8, receipt.items.size)
+        assertEquals(Money.fromMajor(15.95), receipt.serviceCharge)
+        assertEquals(Money.fromMajor(175.45), receipt.total)
+        assertEquals(Money.fromMajor(159.5), receipt.items.map { it.total }.reduce(Money::plus))
+        assertTrue(receipt.items.any { it.name == "Сомса 0,5п" && it.quantity == 2.0 && it.total == Money(1400) })
+        assertTrue(receipt.items.any { it.name.startsWith("Суп домашний") && it.total == Money(1250) })
+        assertTrue(receipt.items.any { it.name == "Нон" && it.total == Money(600) })
+        assertTrue(receipt.items.any { it.name.startsWith("Кабоб") && it.total == Money(4000) })
+        assertTrue(
+            receipt.items.any { it.name.startsWith("Пельмени") && it.quantity == 2.0 && it.total == Money(3000) },
+        )
+        assertTrue(receipt.items.none { it.name.contains("Кассир") || it.name.contains("Зал") })
+    }
+
+    @Test
+    fun `summary amount split by a space keeps its decimals`() {
+        val text = """
+            Наименование Кол Цена Сумма
+            Плов 1 40 40
+            Чай 2 5 10
+            Зал/Кабина 50 0
+            Оплачено 55 0
+        """.trimIndent()
+
+        val receipt = parser.parse(text)
+
+        assertEquals(2, receipt.items.size)
+        assertEquals(Money.fromMajor(55.0), receipt.total)
+        assertEquals(Money.fromMajor(5.0), receipt.serviceCharge)
+    }
 }

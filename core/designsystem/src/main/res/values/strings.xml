@@ -3,4 +3,6 @@
     <string name="designsystem_money_amount">%1$s смн.</string>
     <string name="designsystem_currency">смн.</string>
     <string name="designsystem_clear">Очистить</string>
+    <string name="designsystem_dish_portions">%1$s · %2$s из %3$d</string>
+    <string name="designsystem_dish_shared">%1$s · на %2$d</string>
 </resources>

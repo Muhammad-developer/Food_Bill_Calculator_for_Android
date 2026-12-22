@@ -13,6 +13,7 @@ import com.example.foodbill.core.domain.model.ReceiptScanProgress
 import com.example.foodbill.core.domain.repository.BillReportExporter
 import com.example.foodbill.core.domain.repository.BillRepository
 import com.example.foodbill.core.domain.usecase.AddParticipantUseCase
+import com.example.foodbill.core.domain.usecase.AssignDishToRemainingUseCase
 import com.example.foodbill.core.domain.usecase.ObserveBillOverviewUseCase
 import com.example.foodbill.core.domain.usecase.PrepareReceiptScannerUseCase
 import com.example.foodbill.core.domain.usecase.ScanReceiptUseCase
@@ -44,6 +45,7 @@ class BillViewModel @Inject constructor(
     private val billRepository: BillRepository,
     private val addParticipant: AddParticipantUseCase,
     private val selectAllParticipants: SelectAllParticipantsUseCase,
+    private val assignDishToRemaining: AssignDishToRemainingUseCase,
     private val scanReceipt: ScanReceiptUseCase,
     private val reportExporter: BillReportExporter,
     private val walletRepository: WalletRepository,
@@ -104,9 +106,14 @@ class BillViewModel @Inject constructor(
             }
             is BillAction.ToggleDish -> persist { billRepository.toggleAssignment(action.personId, action.dishId) }
             is BillAction.AssignAllDishes -> persist { billRepository.assignAllDishes(action.personId) }
+            is BillAction.AssignDishToRemaining -> persist { assignDishToRemaining(action.dishId) }
             is BillAction.ClearDishes -> persist { billRepository.clearAssignments(action.personId) }
-            is BillAction.IncreasePortion -> updatePortion(action.personId, action.dishId) { it.increased() }
-            is BillAction.DecreasePortion -> updatePortion(action.personId, action.dishId) { it.decreased() }
+            is BillAction.IncreasePortion -> updatePortion(action.personId, action.dishId) {
+                it.increased(portionStep(action.dishId))
+            }
+            is BillAction.DecreasePortion -> updatePortion(action.personId, action.dishId) {
+                it.decreased(portionStep(action.dishId))
+            }
             is BillAction.ChangePortion -> updatePortion(action.personId, action.dishId) {
                 DecimalInput.toPortion(action.portion)
             }
@@ -137,7 +144,12 @@ class BillViewModel @Inject constructor(
         }
     }
 
-    private fun dishDraft(name: String, price: String) = DishDraft(name.trim(), DecimalInput.toMoney(price))
+    private fun dishDraft(name: String, price: String) = DishDraft.fromInput(name, DecimalInput.toMoney(price))
+
+    private fun portionStep(dishId: Long): Double {
+        val countable = uiState.value.bill.dishes.firstOrNull { it.id == dishId }?.isCountable == true
+        return if (countable) Portion.WHOLE_STEP else Portion.Half.value
+    }
 
     private fun updatePortion(personId: Long, dishId: Long, transform: (Portion) -> Portion) = persist {
         billRepository.updatePortion(personId, dishId) { current -> transform(current ?: Portion.Default) }

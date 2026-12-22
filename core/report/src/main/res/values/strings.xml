@@ -12,5 +12,7 @@
     <string name="report_total_due">Итого к оплате</string>
     <string name="report_wallet">Перевод на кошелёк</string>
     <string name="report_money_amount">%1$s смн.</string>
-    <string name="report_dish_line">%1$s × %2$s</string>
+    <string name="report_dish_portions">%1$s · %2$s из %3$d</string>
+    <string name="report_dish_shared">%1$s · на %2$d</string>
+    <string name="report_total_unassigned">Итого · не распределено %1$s</string>
 </resources>

@@ -10,6 +10,7 @@ import com.example.foodbill.core.data.database.FoodBillDatabase
 import com.example.foodbill.core.data.database.dao.BillDao
 import com.example.foodbill.core.data.database.dao.PersonDao
 import com.example.foodbill.core.data.database.migration.Migration1To2
+import com.example.foodbill.core.data.database.migration.Migration2To3
 import com.example.foodbill.core.data.database.seed.SeedPeopleCallback
 import dagger.Module
 import dagger.Provides
@@ -28,7 +29,7 @@ internal object StorageModule {
     @Singleton
     fun provideDatabase(@ApplicationContext context: Context): FoodBillDatabase =
         Room.databaseBuilder(context, FoodBillDatabase::class.java, FoodBillDatabase.NAME)
-            .addMigrations(Migration1To2)
+            .addMigrations(Migration1To2, Migration2To3)
             .addCallback(SeedPeopleCallback())
             .build()
 

@@ -15,9 +15,9 @@ class QuickDishParserTest {
 
     @Test
     fun `multiplies price by count and parses leading price`() {
-        assertEquals(listOf(DishDraft("Самбуса ×3", Money(3600))), QuickDishParser.parse("Самбуса 12 ×3"))
-        assertEquals(listOf(DishDraft("Плов ×2", Money(9000))), QuickDishParser.parse("Плов 45x2"))
-        assertEquals(listOf(DishDraft("Чай ×4", Money(1000))), QuickDishParser.parse("Чай 2,5 смн × 4"))
+        assertEquals(listOf(DishDraft("Самбуса", Money(3600), 3)), QuickDishParser.parse("Самбуса 12 ×3"))
+        assertEquals(listOf(DishDraft("Плов", Money(9000), 2)), QuickDishParser.parse("Плов 45x2"))
+        assertEquals(listOf(DishDraft("Чай", Money(1000), 4)), QuickDishParser.parse("Чай 2,5 смн × 4"))
         assertEquals(listOf(DishDraft("Нон", Money(400))), QuickDishParser.parse("Нон 4 ×1"))
         assertEquals(listOf(DishDraft("Самбуса", Money(600))), QuickDishParser.parse("6 Самбуса"))
     }

@@ -77,6 +77,11 @@ internal class RoomBillRepository @Inject constructor(
     override suspend fun assignAllDishes(personId: Long) =
         billDao.assignAllDishes(personId, Portion.Default.value)
 
+    override suspend fun assignDish(dishId: Long, portions: Map<Long, Portion>) =
+        billDao.upsertAssignments(
+            portions.map { (personId, portion) -> AssignmentEntity(personId, dishId, portion.value) },
+        )
+
     override suspend fun clearAssignments(personId: Long) = billDao.deleteAssignments(personId)
 
     override suspend fun updatePortion(personId: Long, dishId: Long, transform: (Portion?) -> Portion) =

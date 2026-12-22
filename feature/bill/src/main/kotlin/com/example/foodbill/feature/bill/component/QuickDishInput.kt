@@ -5,6 +5,8 @@ import androidx.compose.animation.expandVertically
 import androidx.compose.animation.fadeIn
 import androidx.compose.animation.fadeOut
 import androidx.compose.animation.shrinkVertically
+import androidx.compose.foundation.background
+import androidx.compose.foundation.border
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.FlowRow
@@ -12,6 +14,7 @@ import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.shape.CircleShape
+import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.text.KeyboardActions
 import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.material.icons.Icons
@@ -31,6 +34,7 @@ import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.shadow
 import androidx.compose.ui.hapticfeedback.HapticFeedbackType
 import androidx.compose.ui.platform.LocalHapticFeedback
 import androidx.compose.ui.res.stringArrayResource
@@ -48,6 +52,7 @@ import com.example.foodbill.core.designsystem.format.formatted
 import com.example.foodbill.core.designsystem.theme.FoodBillTheme
 import com.example.foodbill.core.domain.input.QuickDishParser
 import com.example.foodbill.core.domain.model.DishDraft
+import com.example.foodbill.core.domain.model.DishName
 import com.example.foodbill.core.domain.model.Money
 import com.example.foodbill.feature.bill.R
 
@@ -79,7 +84,16 @@ internal fun QuickDishSection(onAdd: (String) -> Unit, modifier: Modifier = Modi
 internal fun QuickDishBar(onAdd: (String) -> Unit, modifier: Modifier = Modifier) {
     val entry = rememberQuickEntry()
     val submit = rememberSubmit(entry, onAdd)
-    Column(modifier = modifier, verticalArrangement = Arrangement.spacedBy(8.dp)) {
+    val shape = RoundedCornerShape(32.dp)
+    Column(
+        modifier = modifier
+            .fillMaxWidth()
+            .shadow(16.dp, shape)
+            .background(MaterialTheme.colorScheme.surfaceContainerHigh, shape)
+            .border(1.dp, FoodBillTheme.colors.stroke, shape)
+            .padding(8.dp),
+        verticalArrangement = Arrangement.spacedBy(8.dp),
+    ) {
         DraftPreview(entry.drafts)
         Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(10.dp)) {
             KeypadButton(onAdd)
@@ -134,7 +148,7 @@ private fun DraftPreview(drafts: List<DishDraft>) {
         exit = fadeOut() + shrinkVertically(),
     ) {
         val total = drafts.fold(Money.Zero) { sum, draft -> sum + draft.price }
-        val names = drafts.joinToString(", ") { it.name }
+        val names = drafts.joinToString(", ") { DishName.compose(it.name, it.quantity) }
         Row(
             modifier = Modifier
                 .fillMaxWidth()

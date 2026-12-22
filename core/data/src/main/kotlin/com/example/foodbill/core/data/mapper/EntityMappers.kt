@@ -11,9 +11,10 @@ import com.example.foodbill.core.domain.model.SharedCostType
 
 internal fun PersonRow.toDomain(): Person = Person(id = id, name = name)
 
-internal fun DishEntity.toDomain(): Dish = Dish(id = id, name = name, price = Money(priceMinor))
+internal fun DishEntity.toDomain(): Dish = Dish(id = id, name = name, price = Money(priceMinor), quantity = quantity)
 
-internal fun DishDraft.toEntity(): DishEntity = DishEntity(name = name.trim(), priceMinor = price.minorUnits)
+internal fun DishDraft.toEntity(): DishEntity =
+    DishEntity(name = name.trim(), priceMinor = price.minorUnits, quantity = quantity)
 
 internal val SharedCostType.storageKey: String
     get() = when (this) {

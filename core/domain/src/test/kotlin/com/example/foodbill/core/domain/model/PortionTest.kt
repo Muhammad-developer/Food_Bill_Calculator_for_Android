@@ -19,16 +19,15 @@ class PortionTest {
     }
 
     @Test
-    fun `decreasing never goes below minimum`() {
-        val minimum = Portion.of(0.25)
-
-        assertEquals(minimum, minimum.decreased())
-        assertFalse(minimum.canDecrease)
+    fun `decreasing never goes below a half`() {
+        assertEquals(Portion.Half, Portion.Half.decreased())
+        assertFalse(Portion.Half.canDecrease)
+        assertEquals(Portion.of(0.25), Portion.of(0.25).decreased())
     }
 
     @Test
-    fun `steps change portion by a quarter`() {
-        assertEquals(1.25, Portion.Default.increased().value, 0.0)
-        assertEquals(0.75, Portion.Default.decreased().value, 0.0)
+    fun `steps change portion by a half`() {
+        assertEquals(1.5, Portion.Default.increased().value, 0.0)
+        assertEquals(0.5, Portion.Default.decreased().value, 0.0)
     }
 }

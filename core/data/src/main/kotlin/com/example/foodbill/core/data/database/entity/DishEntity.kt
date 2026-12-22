@@ -13,4 +13,5 @@ data class DishEntity(
     @PrimaryKey(autoGenerate = true) val id: Long = 0,
     val name: String,
     @ColumnInfo(name = "price_minor") val priceMinor: Long,
+    @ColumnInfo(defaultValue = "1") val quantity: Int = 1,
 )

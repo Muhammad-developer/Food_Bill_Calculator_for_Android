@@ -36,7 +36,12 @@ fun SectionCard(
             verticalAlignment = Alignment.CenterVertically,
         ) {
             IconTile(icon = icon, size = 32.dp)
-            Text(text = title, modifier = Modifier.weight(1f), style = MaterialTheme.typography.titleLarge)
+            Text(
+                text = title,
+                modifier = Modifier.weight(1f),
+                style = MaterialTheme.typography.titleLarge,
+                color = FoodBillTheme.colors.onHero,
+            )
             trailing()
         }
         content()

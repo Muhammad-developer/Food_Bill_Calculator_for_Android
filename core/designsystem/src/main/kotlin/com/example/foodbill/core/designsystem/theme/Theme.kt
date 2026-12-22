@@ -1,6 +1,7 @@
 package com.example.foodbill.core.designsystem.theme
 
 import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.material3.LocalContentColor
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Shapes
 import androidx.compose.material3.darkColorScheme
@@ -61,8 +62,9 @@ fun FoodBillTheme(content: @Composable () -> Unit) {
             colorScheme = FoodBillColorScheme,
             typography = FoodBillTypography,
             shapes = FoodBillShapes,
-            content = content,
-        )
+        ) {
+            CompositionLocalProvider(LocalContentColor provides Palette.Text, content = content)
+        }
     }
 }
 

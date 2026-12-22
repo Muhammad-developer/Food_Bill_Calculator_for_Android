@@ -35,7 +35,6 @@ import com.example.foodbill.core.domain.model.DecimalInput
 import com.example.foodbill.core.domain.model.Dish
 import com.example.foodbill.feature.bill.R
 
-private val countSuffix = Regex("""\s*×\s*(\d+)$""")
 private val RowShape = RoundedCornerShape(20.dp)
 
 @Composable
@@ -45,8 +44,8 @@ internal fun DishRow(
     modifier: Modifier = Modifier,
 ) {
     val colors = FoodBillTheme.colors
-    val count = countSuffix.find(dish.name)?.groupValues?.get(1) ?: "1"
-    val title = dish.name.replace(countSuffix, "")
+    val count = dish.quantity.toString()
+    val title = dish.name
     Row(
         modifier = modifier
             .fillMaxWidth()
@@ -87,7 +86,7 @@ internal fun EditDishDialog(
     onRemove: () -> Unit,
     onDismiss: () -> Unit,
 ) {
-    var name by rememberSaveable(dish.id) { mutableStateOf(dish.name) }
+    var name by rememberSaveable(dish.id) { mutableStateOf(dish.displayName) }
     var price by rememberSaveable(dish.id) { mutableStateOf(dish.price.toInputText()) }
 
     AlertDialog(

@@ -73,8 +73,8 @@ abstract class BillDao {
     @Insert
     abstract suspend fun insertDish(dish: DishEntity): Long
 
-    @Query("UPDATE dishes SET name = :name, price_minor = :priceMinor WHERE id = :id")
-    abstract suspend fun updateDish(id: Long, name: String, priceMinor: Long)
+    @Query("UPDATE dishes SET name = :name, price_minor = :priceMinor, quantity = :quantity WHERE id = :id")
+    abstract suspend fun updateDish(id: Long, name: String, priceMinor: Long, quantity: Int)
 
     @Query("DELETE FROM dishes WHERE id = :id")
     abstract suspend fun deleteDish(id: Long)
@@ -90,7 +90,7 @@ abstract class BillDao {
             if (match == null) {
                 existing += dish.copy(id = insertDish(dish))
             } else {
-                updateDish(match.id, dish.name, dish.priceMinor)
+                updateDish(match.id, dish.name, dish.priceMinor, dish.quantity)
             }
         }
     }
@@ -99,7 +99,7 @@ abstract class BillDao {
     open suspend fun editDish(dish: DishEntity): Boolean {
         val conflict = getDishes().any { it.id != dish.id && it.name.equals(dish.name, ignoreCase = true) }
         if (conflict) return false
-        updateDish(dish.id, dish.name, dish.priceMinor)
+        updateDish(dish.id, dish.name, dish.priceMinor, dish.quantity)
         return true
     }
 
@@ -120,6 +120,9 @@ abstract class BillDao {
 
     @Upsert
     abstract suspend fun upsertAssignment(assignment: AssignmentEntity)
+
+    @Upsert
+    abstract suspend fun upsertAssignments(assignments: List<AssignmentEntity>)
 
     @Insert(onConflict = OnConflictStrategy.IGNORE)
     abstract suspend fun insertAssignmentsIfAbsent(assignments: List<AssignmentEntity>)

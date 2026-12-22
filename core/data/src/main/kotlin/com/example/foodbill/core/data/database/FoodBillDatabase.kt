@@ -28,6 +28,6 @@ abstract class FoodBillDatabase : RoomDatabase() {
 
     companion object {
         const val NAME = "food-bill-calculator.db"
-        const val VERSION = 2
+        const val VERSION = 3
     }
 }

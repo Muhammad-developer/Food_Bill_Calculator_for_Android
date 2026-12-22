@@ -18,29 +18,66 @@ class ReceiptTextParser @Inject constructor() {
             .filter(String::isNotBlank)
             .toList()
 
+        val printedService = parseServiceCharge(lines)
+        val total = parseTotal(lines)
+        val printedSubtotal = parseSubtotal(lines)
+        val serviceCharge = printedService.takeIf { it.isPositive }
+            ?: total?.let { paid -> printedSubtotal?.let { paid - it } }?.takeIf { it.isPositive }
+            ?: Money.Zero
+        val subtotal = printedSubtotal ?: total?.let { it - serviceCharge }?.takeIf { it.isPositive }
         return ParsedReceipt(
             text = text,
-            items = parseItems(lines),
-            serviceCharge = parseServiceCharge(lines),
-            total = parseTotal(lines),
+            items = reconcile(parseRows(lines), subtotal),
+            serviceCharge = serviceCharge,
+            total = total,
         )
     }
 
-    private fun parseItems(lines: List<String>): List<ReceiptItem> {
+    private fun parseRows(lines: List<String>): List<Row> {
         val seenNames = mutableSetOf<String>()
         val table = tableLines(lines)
-        val items = mutableListOf<ReceiptItem>()
+        val priceColumn = lines.any { headerRegex.containsMatchIn(it) && priceHeaderRegex.containsMatchIn(it) }
+        val rows = mutableListOf<Row>()
         var index = 0
         while (index < table.size) {
             val line = table[index]
             val next = table.getOrNull(index + 1)
-            val item = parseLine(line)
-                ?: next?.takeIf { isNameOnly(line) && isNumbersOnly(it) }?.let { parseLine("$line $it") }
+            val row = parseLine(line, priceColumn)
+                ?: next?.takeIf { isNameOnly(line) && isNumbersOnly(it) }?.let { parseLine("$line $it", priceColumn) }
                     ?.also { index++ }
-            if (item != null && seenNames.add(item.name.lowercase())) items += item
+            if (row != null && seenNames.add(row.name.lowercase())) rows += row
             index++
         }
-        return items
+        return rows
+    }
+
+    private fun reconcile(rows: List<Row>, subtotal: Money?): List<ReceiptItem> {
+        val ambiguous = rows.indices.filter { rows[it].alternative != null }
+        val chosen = rows.map { it.total }.toMutableList()
+        val target = subtotal?.minorUnits
+        if (target != null && ambiguous.size in 1..MAX_RECONCILED_ROWS) {
+            val fixedSum = rows.indices.filterNot { it in ambiguous }.sumOf { rows[it].total.minorUnits }
+            val combination = (0 until (1 shl ambiguous.size)).firstOrNull { mask ->
+                fixedSum + ambiguous.withIndex().sumOf { (bit, row) ->
+                    val candidate = if (mask and (1 shl bit) != 0) rows[row].alternative!! else rows[row].total
+                    candidate.minorUnits
+                } == target
+            }
+            combination?.let { mask ->
+                ambiguous.forEachIndexed { bit, row ->
+                    if (mask and (1 shl bit) != 0) chosen[row] = rows[row].alternative!!
+                }
+            }
+        }
+        return rows.mapIndexed { index, row ->
+            val total = chosen[index]
+            ReceiptItem(
+                name = row.name,
+                quantity = row.quantity,
+                price = Money.fromMajor(total.minorUnits / MINOR_PER_MAJOR / row.quantity),
+                total = total,
+            )
+        }
     }
 
     private fun isNameOnly(line: String): Boolean =
@@ -51,15 +88,27 @@ class ReceiptTextParser @Inject constructor() {
         numberRegex.findAll(line).count() >= 2 && line.replace(unitRegex, "").none(Char::isLetter)
 
     private fun parseServiceCharge(lines: List<String>): Money =
-        Money.fromMajor(maxAmount(lines.filter(serviceRegex::containsMatchIn)) ?: 0.0)
+        Money.fromMajor(summaryAmount(lines, serviceRegex) ?: 0.0)
 
     private fun parseTotal(lines: List<String>): Money? =
-        maxAmount(lines.filter { totalRegex.containsMatchIn(it) && !serviceRegex.containsMatchIn(it) })
-            ?.takeIf { it > 0.0 }
-            ?.let(Money::fromMajor)
+        summaryAmount(lines, totalRegex, exclude = serviceRegex)?.takeIf { it > 0.0 }?.let(Money::fromMajor)
 
-    private fun maxAmount(lines: List<String>): Double? =
-        lines.mapNotNull { line -> numberRegex.findAll(line).maxOfOrNull { it.value.toAmount() } }.maxOrNull()
+    private fun parseSubtotal(lines: List<String>): Money? =
+        summaryAmount(lines, subtotalRegex, exclude = serviceRegex)?.takeIf { it > 0.0 }?.let(Money::fromMajor)
+
+    private fun summaryAmount(lines: List<String>, label: Regex, exclude: Regex? = null): Double? =
+        lines.indices
+            .filter { label.containsMatchIn(lines[it]) && exclude?.containsMatchIn(lines[it]) != true }
+            .mapNotNull { index ->
+                trailingAmount(lines[index])
+                    ?: lines.getOrNull(index + 1)?.takeIf { it.none(Char::isLetter) }?.let(::trailingAmount)
+            }
+            .maxOrNull()
+
+    private fun trailingAmount(line: String): Double? {
+        splitDecimalRegex.find(line)?.let { return "${it.groupValues[1]}.${it.groupValues[2]}".toAmount() }
+        return numberRegex.findAll(line).lastOrNull()?.value?.toAmount()?.takeIf { it > 0.0 }
+    }
 
     private fun tableLines(lines: List<String>): List<String> {
         val headerIndex = lines.indexOfFirst { line ->
@@ -73,42 +122,56 @@ class ReceiptTextParser @Inject constructor() {
             .filterNot { line -> line.all { it == '-' || it == '.' || it == '_' || it.isWhitespace() } }
     }
 
-    private fun parseLine(line: String): ReceiptItem? {
+    private fun parseLine(line: String, priceColumn: Boolean): Row? {
         if (serviceRegex.containsMatchIn(line) || noiseRegex.containsMatchIn(line)) return null
         if (headerRegex.containsMatchIn(line) && numberRegex.findAll(line).count() < 2) return null
 
         val tokens = numberRegex.findAll(line)
-            .map { NumberToken(value = it.value.toAmount(), start = it.range.first) }
+            .map { NumberToken(value = it.value.toAmount(), start = it.range.first, text = it.value) }
             .filter { it.value > 0.0 }
             .toList()
         if (tokens.size < 2) return null
 
-        val columns = pickColumns(tokens) ?: return null
-        val name = cleanName(line.substring(0, columns.quantityStart))
+        val columns = pickColumns(tokens, priceColumn) ?: return null
+        val name = cleanName(LookalikeLetters.toCyrillic(line.substring(0, columns.quantityStart)))
 
         if (!isValidItemName(name)) return null
         if (columns.price < MIN_ITEM_PRICE && columns.total < MIN_ITEM_TOTAL) return null
 
-        return ReceiptItem(
-            name = name,
-            quantity = columns.quantity.roundToHundredths(),
-            price = Money.fromMajor(columns.price),
-            total = Money.fromMajor(columns.total),
-        )
+        val total = Money.fromMajor(columns.total)
+        val computed = Money.fromMajor(columns.quantity * columns.price)
+        return when {
+            columns.twoColumns || computed == total -> Row(name, columns.quantity.roundToHundredths(), total, null)
+            sameDigits(columns.totalText, computed) -> Row(name, columns.quantity.roundToHundredths(), computed, null)
+            else -> Row(name, columns.quantity.roundToHundredths(), computed, total)
+        }
     }
 
-    private fun pickColumns(tokens: List<NumberToken>): Columns? {
+    private fun pickColumns(tokens: List<NumberToken>, priceColumn: Boolean): Columns? {
         if (tokens.size >= 3) {
             val (quantity, price, total) = tokens.takeLast(3)
-            val allowedDiff = max(1.0, total.value * TOTAL_TOLERANCE)
-            if (quantity.value in quantityRange && abs(quantity.value * price.value - total.value) <= allowedDiff) {
-                return Columns(quantity.start, quantity.value, price.value, total.value)
+            val consistent = abs(quantity.value * price.value - total.value) <= max(1.0, total.value * TOTAL_TOLERANCE)
+            if (quantity.value in quantityRange && price.value > 0.0 && (priceColumn || consistent)) {
+                return Columns(quantity.start, quantity.value, price.value, total.value, total.text, twoColumns = false)
             }
         }
 
         val (quantity, total) = tokens.takeLast(2)
         if (quantity.value !in quantityRange) return null
-        return Columns(quantity.start, quantity.value, total.value / quantity.value, total.value)
+        return Columns(
+            quantity.start,
+            quantity.value,
+            total.value / quantity.value,
+            total.value,
+            total.text,
+            twoColumns = true,
+        )
+    }
+
+    private fun sameDigits(text: String, amount: Money): Boolean {
+        val digits = text.filter(Char::isDigit).trimStart('0')
+        val expected = amount.toDecimalString().filter(Char::isDigit).trimEnd('0').trimStart('0')
+        return digits.isNotEmpty() && digits.trimEnd('0') == expected
     }
 
     private fun normalizeLine(line: String): String =
@@ -159,18 +222,24 @@ class ReceiptTextParser @Inject constructor() {
 
     private fun Double.roundToHundredths(): Double = (this * 100).roundToLong() / 100.0
 
-    private data class NumberToken(val value: Double, val start: Int)
+    private data class NumberToken(val value: Double, val start: Int, val text: String)
 
     private data class Columns(
         val quantityStart: Int,
         val quantity: Double,
         val price: Double,
         val total: Double,
+        val totalText: String,
+        val twoColumns: Boolean,
     )
+
+    private data class Row(val name: String, val quantity: Double, val total: Money, val alternative: Money?)
 
     private companion object {
         const val HEADER_MAX_NUMBERS = 4
         const val TOTAL_TOLERANCE = 0.08
+        const val MAX_RECONCILED_ROWS = 12
+        const val MINOR_PER_MAJOR = 100.0
         const val MIN_ITEM_PRICE = 0.5
         const val MIN_ITEM_TOTAL = 1.0
         const val SHOUTING_MAX_LETTERS = 4
@@ -193,12 +262,15 @@ class ReceiptTextParser @Inject constructor() {
             RegexOption.IGNORE_CASE,
         )
         val headerRegex = Regex("(наименование|блюда|кол|цена|сумма)", RegexOption.IGNORE_CASE)
+        val priceHeaderRegex = Regex("цена", RegexOption.IGNORE_CASE)
         val footerRegex = Regex(
             "(итого|оплат|принято|сдача|спасибо|кассир|обслуж|зал/кабина|к\\s*оплате)",
             RegexOption.IGNORE_CASE,
         )
         val serviceRegex = Regex("(обслуж|service|сервис)", RegexOption.IGNORE_CASE)
-        val totalRegex = Regex("(итого|к\\s*оплате|всего|total)", RegexOption.IGNORE_CASE)
+        val totalRegex = Regex("(итого|к\\s*оплате|оплачено|всего|total)", RegexOption.IGNORE_CASE)
+        val subtotalRegex = Regex("(зал\\s*/|подытог|сумма\\s+заказа|без\\s+обслуж)", RegexOption.IGNORE_CASE)
+        val splitDecimalRegex = Regex("""(?<![\d.,])(\d+)\s(\d{1,2})\s*\W?$""")
         val unitRegex = Regex("""(шт|кг|гр|порц|[xхXХ*=])""", RegexOption.IGNORE_CASE)
         val misreadAmountRegex = Regex("""(?<!\S)[\dOoОоlI|]+[.,][\dOoОо]{2}(?!\S)""")
         val digitLookalikes = mapOf(

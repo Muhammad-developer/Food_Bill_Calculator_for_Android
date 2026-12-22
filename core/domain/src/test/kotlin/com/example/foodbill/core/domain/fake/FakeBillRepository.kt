@@ -59,9 +59,15 @@ class FakeBillRepository(private val people: FakePeopleRepository) : BillReposit
             dishes.update { current ->
                 val existing = current.firstOrNull { it.name.equals(draft.name, ignoreCase = true) }
                 if (existing == null) {
-                    current + Dish(current.size + 1L, draft.name, draft.price)
+                    current + Dish(current.size + 1L, draft.name, draft.price, draft.quantity)
                 } else {
-                    current.map { if (it.id == existing.id) it.copy(name = draft.name, price = draft.price) else it }
+                    current.map {
+                        if (it.id == existing.id) it.copy(
+                            name = draft.name,
+                            price = draft.price,
+                            quantity = draft.quantity,
+                        ) else it
+                    }
                 }
             }
         }
@@ -77,7 +83,11 @@ class FakeBillRepository(private val people: FakePeopleRepository) : BillReposit
         val conflict = current.any { it.id != dishId && it.name.equals(draft.name.trim(), ignoreCase = true) }
         if (!draft.isValid || conflict) return false
         dishes.value = current.map { dish ->
-            if (dish.id == dishId) dish.copy(name = draft.name.trim(), price = draft.price) else dish
+            if (dish.id == dishId) {
+                dish.copy(name = draft.name.trim(), price = draft.price, quantity = draft.quantity)
+            } else {
+                dish
+            }
         }
         return true
     }
@@ -94,6 +104,9 @@ class FakeBillRepository(private val people: FakePeopleRepository) : BillReposit
     override suspend fun assignAllDishes(personId: Long) = updateAssignments(personId) { current ->
         dishes.value.associate { it.id to (current[it.id] ?: Portion.Default) }
     }
+
+    override suspend fun assignDish(dishId: Long, portions: Map<Long, Portion>) =
+        portions.forEach { (personId, portion) -> updateAssignments(personId) { it + (dishId to portion) } }
 
     override suspend fun clearAssignments(personId: Long) = updateAssignments(personId) { emptyMap() }
 

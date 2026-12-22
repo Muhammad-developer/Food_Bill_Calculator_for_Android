@@ -57,7 +57,7 @@ internal class TesseractReceiptScanner @Inject constructor(
         api = TessBaseAPI { progress -> if (job.isActive) onProgress(progress.percent) else api.stop() }
         return try {
             initialize(api, dataPath)
-            api.setPageSegMode(TessBaseAPI.PageSegMode.PSM_SINGLE_COLUMN)
+            api.setPageSegMode(TessBaseAPI.PageSegMode.PSM_SINGLE_BLOCK)
             TESSERACT_VARIABLES.forEach { (name, value) -> api.setVariable(name, value) }
             api.setImage(bitmap)
             recognizeCancellable(api).ifBlank { throw ReceiptScanException(Reason.EmptyText) }
@@ -110,7 +110,6 @@ internal class TesseractReceiptScanner @Inject constructor(
         val TESSERACT_VARIABLES = mapOf(
             "preserve_interword_spaces" to "1",
             "user_defined_dpi" to "300",
-            "thresholding_method" to "2",
         )
     }
 }

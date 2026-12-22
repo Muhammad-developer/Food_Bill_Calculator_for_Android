@@ -2,6 +2,7 @@ package com.example.foodbill.core.domain.input
 
 import com.example.foodbill.core.domain.model.DecimalInput
 import com.example.foodbill.core.domain.model.DishDraft
+import com.example.foodbill.core.domain.model.DishName
 import com.example.foodbill.core.domain.model.Money
 
 object QuickDishParser {
@@ -31,14 +32,12 @@ object QuickDishParser {
             a.isWholeCount() -> b to a.toInt()
             else -> return null
         }
-        val title = name.trim(*nameTrim).let { if (count > 1) "$it ×$count" else it }
-        return DishDraft(title, Money.fromMajor(price * count)).takeIf { it.isValid }
+        return DishDraft(name.trim(*nameTrim), Money.fromMajor(price * count), count).takeIf { it.isValid }
     }
 
     private fun draft(name: String, price: String): DishDraft? =
-        DishDraft(name.trim(*nameTrim), Money.fromMajor(DecimalInput.parse(price) ?: 0.0)).takeIf { it.isValid }
+        DishDraft.fromInput(name.trim(*nameTrim), Money.fromMajor(DecimalInput.parse(price) ?: 0.0))
+            .takeIf { it.isValid }
 
-    private fun Double.isWholeCount(): Boolean = this >= 1 && this <= MAX_COUNT && this % 1.0 == 0.0
-
-    private const val MAX_COUNT = 99
+    private fun Double.isWholeCount(): Boolean = this >= 1 && this <= DishName.MAX_QUANTITY && this % 1.0 == 0.0
 }

@@ -1,13 +1,16 @@
 package com.example.foodbill.feature.bill.tab
 
+import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.lazy.itemsIndexed
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.ReceiptLong
+import androidx.compose.material3.MaterialTheme
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.LaunchedEffect
@@ -19,6 +22,8 @@ import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.graphics.Brush
+import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
 import com.example.foodbill.core.designsystem.component.EmptyState
@@ -40,7 +45,9 @@ import com.example.foodbill.feature.bill.component.SwipeToDelete
 import com.example.foodbill.feature.bill.component.UndoBar
 import kotlinx.coroutines.delay
 
-private val FloatingBarSpace = 96.dp
+private val FloatingBarSpace = 120.dp
+private const val BAR_FADE_STOP = 0.35f
+private const val BAR_FADE_ALPHA = 0.94f
 private const val UNDO_MILLIS = 4000L
 
 @Composable
@@ -125,10 +132,18 @@ internal fun DishesTab(
         Column(
             modifier = Modifier
                 .align(Alignment.BottomCenter)
-                .padding(horizontal = 16.dp, vertical = 8.dp),
+                .fillMaxWidth()
+                .background(
+                    Brush.verticalGradient(
+                        0f to Color.Transparent,
+                        BAR_FADE_STOP to MaterialTheme.colorScheme.background.copy(alpha = BAR_FADE_ALPHA),
+                        1f to MaterialTheme.colorScheme.background,
+                    ),
+                )
+                .padding(start = 16.dp, end = 16.dp, top = 20.dp, bottom = 8.dp),
             verticalArrangement = Arrangement.spacedBy(8.dp),
         ) {
-            val removedName = state.bill.dishes.firstOrNull { it.id == pendingRemoval }?.name
+            val removedName = state.bill.dishes.firstOrNull { it.id == pendingRemoval }?.displayName
             UndoBar(
                 text = removedName?.let { stringResource(R.string.bill_dish_removed, it) },
                 onUndo = { pendingRemoval = null },

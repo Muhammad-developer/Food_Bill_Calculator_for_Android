@@ -31,6 +31,7 @@ import androidx.compose.material.icons.filled.ErrorOutline
 import androidx.compose.material.icons.filled.PhotoCamera
 import androidx.compose.material.icons.filled.PhotoLibrary
 import androidx.compose.material.icons.filled.TaskAlt
+import androidx.compose.material.icons.filled.WarningAmber
 import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
@@ -156,7 +157,7 @@ internal fun ReceiptScanCard(
                     is ReceiptScanUiState.Failed -> {
                         StatusLine(
                             text = stringResource(R.string.bill_scanner_failed_reason, current.error.message()),
-                            isError = true,
+                            tone = StatusTone.Error,
                         )
                         current.sourceName?.let { SourceName(it) }
                         Text(
@@ -276,9 +277,13 @@ private fun Modifier.scannerBeam(color: Color): Modifier {
 private fun ScanResult(result: ReceiptImport) {
     SourceName(result.sourceName)
     if (result.items.isEmpty()) {
-        StatusLine(stringResource(R.string.bill_scanner_nothing_found), isError = true)
+        StatusLine(stringResource(R.string.bill_scanner_nothing_found), tone = StatusTone.Error)
     } else {
-        StatusLine(stringResource(R.string.bill_scanner_added, result.items.size))
+        val matches = result.receiptTotal == result.itemsTotal + result.serviceCharge
+        StatusLine(
+            text = stringResource(R.string.bill_scanner_added, result.items.size),
+            tone = if (matches) StatusTone.Ok else StatusTone.Warning,
+        )
         TotalCheck(result)
         Column(verticalArrangement = Arrangement.spacedBy(6.dp)) {
             result.items.take(PREVIEW_ITEM_COUNT).forEachIndexed { index, item ->
@@ -291,7 +296,11 @@ private fun ScanResult(result: ReceiptImport) {
 
 @Composable
 private fun TotalCheck(result: ReceiptImport) {
-    val receiptTotal = result.receiptTotal ?: return
+    val receiptTotal = result.receiptTotal
+    if (receiptTotal == null) {
+        StatusLine(stringResource(R.string.bill_scanner_total_missing), tone = StatusTone.Warning)
+        return
+    }
     val itemsTotal = result.itemsTotal + result.serviceCharge
     if (itemsTotal == receiptTotal) {
         StatusLine(stringResource(R.string.bill_scanner_total_matches, receiptTotal.formatted()))
@@ -304,7 +313,7 @@ private fun TotalCheck(result: ReceiptImport) {
                 receiptTotal.formatted(),
                 difference.formatted(),
             ),
-            isError = true,
+            tone = StatusTone.Warning,
         )
     }
 }
@@ -374,20 +383,31 @@ private fun SourceName(name: String) {
     )
 }
 
+private enum class StatusTone { Ok, Warning, Error }
+
 @Composable
-private fun StatusLine(text: String, isError: Boolean = false) {
+private fun StatusLine(text: String, tone: StatusTone = StatusTone.Ok) {
     val colors = FoodBillTheme.colors
+    val tint = when (tone) {
+        StatusTone.Ok -> colors.success
+        StatusTone.Warning -> colors.price
+        StatusTone.Error -> colors.danger
+    }
     Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
         Icon(
-            imageVector = if (isError) Icons.Default.ErrorOutline else Icons.Default.TaskAlt,
+            imageVector = when (tone) {
+                StatusTone.Ok -> Icons.Default.TaskAlt
+                StatusTone.Warning -> Icons.Default.WarningAmber
+                StatusTone.Error -> Icons.Default.ErrorOutline
+            },
             contentDescription = null,
-            tint = if (isError) colors.danger else colors.success,
+            tint = tint,
             modifier = Modifier.size(20.dp),
         )
         Text(
             text = text,
             style = MaterialTheme.typography.bodyMedium,
-            color = if (isError) colors.danger else colors.onHero,
+            color = if (tone == StatusTone.Ok) colors.onHero else tint,
         )
     }
 }

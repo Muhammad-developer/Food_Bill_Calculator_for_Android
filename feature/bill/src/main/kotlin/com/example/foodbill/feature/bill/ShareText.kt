@@ -14,6 +14,9 @@ internal object ShareText {
             val amount = participant.total.format(resources)
             add(resources.getString(R.string.bill_share_line, participant.person.name, amount))
         }
+        if (summary.unassigned.isPositive) {
+            add(resources.getString(R.string.bill_share_unassigned, summary.unassigned.format(resources)))
+        }
         wallet?.let { add(resources.getString(R.string.bill_share_wallet, it.describe())) }
     }.joinToString("\n")
 

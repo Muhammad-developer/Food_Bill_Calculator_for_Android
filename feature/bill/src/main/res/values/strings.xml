@@ -74,6 +74,7 @@
     <string name="bill_scanner_added">Добавлено блюд: %1$d</string>
     <string name="bill_scanner_nothing_found">Блюда не найдены. Попробуйте снять чек ровнее и ближе</string>
     <string name="bill_scanner_total_matches">Сумма сходится с чеком: %1$s</string>
+    <string name="bill_scanner_total_missing">Итог в чеке не прочитан. Сверьте блюда с чеком</string>
     <string name="bill_scanner_total_mismatch">Позиции дают %1$s, в чеке %2$s. Разница %3$s, проверьте блюда</string>
     <string name="bill_scanner_failed_reason">Не удалось прочитать чек: %1$s</string>
     <string name="bill_scanner_tips">Снимите чек ровно, целиком и при хорошем свете. Или впишите блюда вручную, это пара секунд.</string>
@@ -112,18 +113,33 @@
     <string name="bill_split_no_dishes">Добавьте блюда, чтобы распределить их</string>
     <string name="bill_split_choose_people">Выбрать участников</string>
     <string name="bill_split_add_dishes">Добавить блюда</string>
-    <string name="bill_split_hint">Тап — ел блюдо, второй тап — половина</string>
-    <string name="bill_split_nobody">никто</string>
-    <string name="bill_split_people">%1$d чел.</string>
-    <string name="bill_split_each">по %1$s</string>
-    <string name="bill_split_by_people">Точная настройка по людям</string>
+    <string name="bill_split_hint_title">Как делить счёт</string>
+    <string name="bill_split_hint_tap">Нажмите на человека под блюдом: цена блюда делится между всеми, кого вы отметили.</string>
+    <string name="bill_split_hint_half">Второе нажатие: половина порции. Третье: убрать.</string>
+    <string name="bill_split_hint_count">У блюд «×5» каждое нажатие добавляет человеку одну порцию из пяти.</string>
+    <string name="bill_split_status_done">Всё распределено</string>
+    <string name="bill_split_status_left">Не распределено %1$s</string>
+    <string name="bill_split_status_detail">Распределено %1$s из %2$s</string>
+    <string name="bill_split_rule_single">Цена делится поровну между теми, кто ел</string>
+    <string name="bill_split_rule_shared">Делится на %1$d чел.</string>
+    <string name="bill_split_rule_count">Порций: %1$d, по %2$s за каждую</string>
+    <string name="bill_split_dish_done">Распределено</string>
+    <string name="bill_split_dish_nobody">Никто не отмечен · %1$s</string>
+    <string name="bill_split_dish_left">Осталось порций: %1$s · %2$s</string>
+    <string name="bill_split_remaining">Остальным · %1$d</string>
+    <string name="bill_split_badge_count">×%1$s</string>
+    <string name="bill_split_by_people">Каждый отдельно</string>
+    <string name="bill_split_by_people_hint">Откройте человека, чтобы поправить его порции</string>
     <string name="bill_portion_half">½</string>
-    <string name="bill_participant_summary">Блюд: %1$d · %2$s</string>
+    <string name="bill_participant_summary">%1$s · блюд: %2$d</string>
+    <string name="bill_participant_share">Доля: %1$s из %2$s</string>
     <string name="bill_participant_remove">Убрать участника</string>
     <string name="bill_participant_expand">Показать блюда</string>
     <string name="bill_participant_collapse">Скрыть блюда</string>
     <string name="bill_participant_all_dishes">Все блюда</string>
     <string name="bill_participant_reset">Сбросить</string>
+    <string name="bill_portion_caption_count">Порций из %1$d</string>
+    <string name="bill_portion_caption_share">Доля: 1 как все, 0.5 половина</string>
     <string name="bill_portion_decrease">Уменьшить порцию</string>
     <string name="bill_portion_increase">Увеличить порцию</string>
     <string name="bill_price_times_quantity">%1$s × %2$s</string>
@@ -132,7 +148,6 @@
     <string name="bill_report_dishes">Блюда</string>
     <string name="bill_report_shared">Общие расходы</string>
     <string name="bill_report_shared_short">общие %1$s</string>
-    <string name="bill_report_dish_portion">%1$s ×%2$s</string>
     <string name="bill_report_share">Поделиться итогом</string>
     <string name="bill_report_preparing">Готовлю картинку</string>
     <string name="bill_share_chooser">Поделиться итогом</string>
@@ -161,5 +176,7 @@
 
     <string name="bill_share_header">Общий чек: %1$s</string>
     <string name="bill_share_line">%1$s — %2$s</string>
+    <string name="bill_unassigned_label">Не распределено</string>
+    <string name="bill_share_unassigned">Не распределено: %1$s</string>
     <string name="bill_share_wallet">Перевод: %1$s</string>
 </resources>

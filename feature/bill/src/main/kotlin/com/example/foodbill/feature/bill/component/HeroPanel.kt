@@ -30,6 +30,7 @@ import com.example.foodbill.core.designsystem.component.GlassChip
 import com.example.foodbill.core.designsystem.component.SectionLabel
 import com.example.foodbill.core.designsystem.component.glass
 import com.example.foodbill.core.designsystem.component.glow
+import com.example.foodbill.core.designsystem.format.formatted
 import com.example.foodbill.core.designsystem.motion.Motion
 import com.example.foodbill.core.designsystem.motion.bumpOn
 import com.example.foodbill.core.designsystem.theme.FoodBillTheme
@@ -83,6 +84,13 @@ internal fun HeroPanel(state: BillUiState, modifier: Modifier = Modifier, showSp
                     GlassChip(stringResource(R.string.bill_metric_average, average))
                 }
             }
+        }
+        if (summary.unassigned.isPositive && summary.participantCount > 0) {
+            Text(
+                text = stringResource(R.string.bill_split_status_left, summary.unassigned.formatted()),
+                style = MaterialTheme.typography.labelMedium,
+                color = colors.price,
+            )
         }
         if (state.storage == StorageStatus.Unavailable) {
             Text(
