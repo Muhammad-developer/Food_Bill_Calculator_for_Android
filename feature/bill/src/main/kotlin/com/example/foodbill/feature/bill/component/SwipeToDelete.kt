@@ -1,7 +1,7 @@
 package com.example.foodbill.feature.bill.component
 
 import androidx.compose.animation.AnimatedVisibility
-import androidx.compose.animation.core.Animatable
+import androidx.compose.animation.core.animate
 import androidx.compose.animation.fadeIn
 import androidx.compose.animation.fadeOut
 import androidx.compose.animation.slideInVertically
@@ -25,13 +25,22 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableFloatStateOf
+import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
+import androidx.compose.runtime.rememberUpdatedState
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.alpha
+import androidx.compose.ui.draw.drawWithContent
+import androidx.compose.ui.graphics.drawscope.clipRect
 import androidx.compose.ui.hapticfeedback.HapticFeedbackType
 import androidx.compose.ui.layout.onSizeChanged
+import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.platform.LocalHapticFeedback
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.style.TextOverflow
@@ -41,25 +50,41 @@ import com.example.foodbill.core.designsystem.component.glass
 import com.example.foodbill.core.designsystem.motion.Motion
 import com.example.foodbill.core.designsystem.theme.FoodBillTheme
 import com.example.foodbill.feature.bill.R
+import kotlinx.coroutines.Job
 import kotlinx.coroutines.launch
 import kotlin.math.roundToInt
 
 private const val DELETE_THRESHOLD = 0.4f
+private const val MIN_BACKGROUND_ALPHA = 0.55f
+private val FlingVelocity = 700.dp
 
 @Composable
 internal fun SwipeToDelete(onDelete: () -> Unit, modifier: Modifier = Modifier, content: @Composable () -> Unit) {
     val scope = rememberCoroutineScope()
     val haptics = LocalHapticFeedback.current
-    val offset = remember { Animatable(0f) }
-    val width = remember { WidthHolder() }
-    val progress = if (width.value > 0) (-offset.value / (width.value * DELETE_THRESHOLD)).coerceIn(0f, 1f) else 0f
+    val currentOnDelete by rememberUpdatedState(onDelete)
+    val flingVelocity = with(LocalDensity.current) { FlingVelocity.toPx() }
+    var offset by remember { mutableFloatStateOf(0f) }
+    var width by remember { mutableFloatStateOf(0f) }
+    var settleJob by remember { mutableStateOf<Job?>(null) }
+    val threshold = width * DELETE_THRESHOLD
+    val armed = width > 0f && -offset >= threshold
     val shape = RoundedCornerShape(20.dp)
 
-    Box(modifier = modifier.onSizeChanged { width.value = it.width.toFloat() }) {
+    LaunchedEffect(armed) {
+        if (armed) haptics.performHapticFeedback(HapticFeedbackType.TextHandleMove)
+    }
+
+    Box(modifier = modifier.onSizeChanged { width = it.width.toFloat() }) {
         Row(
             modifier = Modifier
                 .matchParentSize()
-                .alpha(progress)
+                .drawWithContent {
+                    if (offset < 0f) {
+                        clipRect(left = size.width + offset) { this@drawWithContent.drawContent() }
+                    }
+                }
+                .alpha(if (armed) 1f else MIN_BACKGROUND_ALPHA)
                 .background(MaterialTheme.colorScheme.errorContainer, shape)
                 .padding(horizontal = 20.dp),
             horizontalArrangement = Arrangement.spacedBy(8.dp, Alignment.End),
@@ -74,19 +99,28 @@ internal fun SwipeToDelete(onDelete: () -> Unit, modifier: Modifier = Modifier, 
         }
         Box(
             modifier = Modifier
-                .offset { IntOffset(offset.value.roundToInt(), 0) }
+                .offset { IntOffset(offset.roundToInt(), 0) }
                 .draggable(
                     orientation = Orientation.Horizontal,
                     state = rememberDraggableState { delta ->
-                        scope.launch { offset.snapTo((offset.value + delta).coerceIn(-width.value, 0f)) }
+                        offset = (offset + delta).coerceIn(-width, 0f)
                     },
-                    onDragStopped = {
-                        if (-offset.value >= width.value * DELETE_THRESHOLD) {
-                            haptics.performHapticFeedback(HapticFeedbackType.LongPress)
-                            offset.animateTo(-width.value, Motion.items)
-                            onDelete()
-                        } else {
-                            offset.animateTo(0f, Motion.items)
+                    onDragStarted = { settleJob?.cancel() },
+                    onDragStopped = { velocity ->
+                        val delete = width > 0f && (-offset >= width * DELETE_THRESHOLD || velocity < -flingVelocity)
+                        val target = if (delete) -width else 0f
+                        settleJob?.cancel()
+                        settleJob = scope.launch {
+                            animate(
+                                initialValue = offset,
+                                targetValue = target,
+                                initialVelocity = velocity,
+                                animationSpec = Motion.items,
+                            ) { value, _ -> offset = value }
+                            if (delete) {
+                                haptics.performHapticFeedback(HapticFeedbackType.LongPress)
+                                currentOnDelete()
+                            }
                         }
                     },
                 ),
@@ -95,8 +129,6 @@ internal fun SwipeToDelete(onDelete: () -> Unit, modifier: Modifier = Modifier, 
         }
     }
 }
-
-private class WidthHolder(var value: Float = 0f)
 
 @Composable
 internal fun UndoBar(text: String?, onUndo: () -> Unit, modifier: Modifier = Modifier) {
