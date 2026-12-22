@@ -79,7 +79,9 @@ internal fun ParticipantCard(
             )
             if (!expanded && participantBill != null && participantBill.dishes.isNotEmpty()) {
                 Text(
-                    text = participantBill.dishes.joinToString { "${it.describe()} — ${it.total.toDecimalString()}" },
+                    text = participantBill.dishes
+                        .map { "${it.describe()} — ${it.total.toDecimalString()}" }
+                        .joinToString(),
                     style = MaterialTheme.typography.bodySmall,
                     color = FoodBillTheme.colors.muted,
                     maxLines = 3,
