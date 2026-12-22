@@ -28,6 +28,12 @@ jobs:
       - name: Debug APK
         run: ./gradlew assembleDebug --stacktrace
 
+      - name: Signing certificate
+        run: |
+          APKSIGNER=$(ls "$ANDROID_HOME"/build-tools/*/apksigner | sort -V | tail -1)
+          "$APKSIGNER" verify --print-certs app/build/outputs/apk/debug/*.apk | grep -i "SHA-256"
+          "$ANDROID_HOME"/build-tools/*/aapt2 dump badging app/build/outputs/apk/debug/*.apk 2>/dev/null | head -1 || true
+
       - uses: actions/upload-artifact@v4
         with:
           name: food-bill-debug-apk
